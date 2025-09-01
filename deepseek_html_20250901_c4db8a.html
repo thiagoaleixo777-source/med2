@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Desabafo - Angústias na Medicina</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .confessions-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .confession {
+            background: white;
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .confession-text {
+            margin-bottom: 1rem;
+        }
+        
+        .confession-date {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            text-align: right;
+        }
+        
+        .pulse {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7);
+            }
+            
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+            }
+            
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+        
+        .anonymous {
+            font-style: italic;
+            color: #7f8c8d;
+            margin-top: 0.5rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+            background: var(--dark);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .confessions-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Portal de Desabafo Médico</h1>
+            <p>Um espaço seguro e anônimo para compartilhar angústias sobre a jornada na medicina</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="intro card">
+            <h2>Seja bem-vindo(a)</h2>
+            <p>Este é um espaço dedicado aos estudantes de medicina para compartilhar anonimamente suas dificuldades, medos e angústias. Sua identidade não será revelada, e suas palavras podem ajudar outros que passam pelas mesmas situações.</p>
+            <p><span class="pulse"></span>Seu desabafo é importante</p>
+        </div>
+        
+        <div class="card">
+            <h2>Compartilhe sua angústia</h2>
+            <form id="confession-form">
+                <textarea placeholder="Descreva sua angústia, medo ou dificuldade relacionada ao curso de medicina..." required></textarea>
+                <button type="submit">Enviar anonimamente</button>
+            </form>
+            <p class="anonymous">Seu desabafo será publicado sem qualquer identificação pessoal.</p>
+        </div>
+        
+        <h2>Desabafos da Comunidade</h2>
+        <div class="confessions-container" id="confessions">
+            <!-- As confissões serão adicionadas aqui via JavaScript -->
+        </div>
+    </div>
+    
+    <footer>
+        <p>Projeto de Extensão Universitária - Apoio emocional para estudantes de medicina</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('confession-form');
+            const confessionsContainer = document.getElementById('confessions');
+            
+            // Carregar confissões salvas no localStorage
+            loadConfessions();
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const textarea = form.querySelector('textarea');
+                const confessionText = textarea.value.trim();
+                
+                if (confessionText) {
+                    addConfession(confessionText);
+                    textarea.value = '';
+                    
+                    // Feedback visual
+                    const button = form.querySelector('button');
+                    const originalText = button.textContent;
+                    button.textContent = 'Enviado com sucesso!';
+                    button.style.background = '#27ae60';
+                    
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.style.background = '';
+                    }, 2000);
+                }
+            });
+            
+            function addConfession(text) {
+                const confession = {
+                    text: text,
+                    date: new Date().toLocaleDateString('pt-BR'),
+                    id: Date.now() // ID único baseado no timestamp
+                };
+                
+                // Salvar no localStorage
+                let confessions = JSON.parse(localStorage.getItem('medicalConfessions')) || [];
+                confessions.push(confession);
+                localStorage.setItem('medicalConfessions', JSON.stringify(confessions));
+                
+                // Adicionar ao DOM
+                displayConfession(confession);
+            }
+            
+            function displayConfession(confession) {
+                const confessionEl = document.createElement('div');
+                confessionEl.classList.add('confession');
+                confessionEl.innerHTML = `
+                    <p class="confession-text">"${confession.text}"</p>
+                    <p class="confession-date">${confession.date}</p>
+                `;
+                
+                confessionsContainer.prepend(confessionEl);
+            }
+            
+            function loadConfessions() {
+                const confessions = JSON.parse(localStorage.getItem('medicalConfessions')) || [];
+                
+                // Ordenar por data (mais recente primeiro)
+                confessions.sort((a, b) => b.id - a.id);
+                
+                confessions.forEach(confession => {
+                    displayConfession(confession);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
